@@ -2,7 +2,7 @@
 
 Ruxsat berilgan kod bazasi yoki konfiguratsiyadagi real xatolarni dalillar bilan topish uchun agentlar to‘plami.
 
-- **1–50 agent** — 50 ta mustaqil, ixtisoslashgan tekshiruvchi. Faqat o‘qish, hech narsa o‘zgartirmaydi.
+- **6 ta birlashtirilgan agent** — har biri bitta sohani to‘liq ko‘radi. Faqat o‘qish, hech narsa o‘zgartirmaydi.
 - **51-agent** — topilmalarni mustaqil tekshiradi va foydalanuvchi ruxsat bergan bo‘lsa tuzatadi.
 - **52-agent** — faqat agentlar holatini cheklangan kuzatadi, kerak bo‘lsa bir marta eslatma beradi.
 
@@ -10,10 +10,11 @@ Ruxsat berilgan kod bazasi yoki konfiguratsiyadagi real xatolarni dalillar bilan
 
 ```
 SKILL.md                   # Asosiy yo‘riqnoma (skill)
-prompts/worker.md          # 1–50 agent uchun umumiy topshiriq va natija formati
+prompts/worker.md          # Tekshiruvchi agent uchun umumiy topshiriq va natija formati
 prompts/coordinator-51.md  # 51-agent uchun topshiriq
 prompts/monitor-52.md      # 52-agent uchun topshiriq
-agents/roles.json          # 50 ta rol: id, nom, soha
+agents/roles.json          # 6 ta birlashtirilgan agent: id, soha, nom
+agents/roles-50.json       # Asl 50 ta tor rol (ixtiyoriy, mos yozuv uchun)
 schema/result.schema.json  # Natija formati (JSON Schema)
 scripts/orchestrator.py    # Partiyalab ishga tushirish va birlashtirish
 ```
@@ -21,14 +22,27 @@ scripts/orchestrator.py    # Partiyalab ishga tushirish va birlashtirish
 ## Qanday ishlatiladi
 
 1. Skill sifatida `SKILL.md` faylini o‘rnating.
-2. Har bir rolga `agents/roles.json` dagi sohasi va ko‘riladigan papkalarni bering, `prompts/worker.md` ni qo‘shing.
-3. Platforma limiti qancha bo‘lsa, shuncha agentni partiyalab ishga tushiring. 50 ta agent ishlamagan bo‘lsa, shunday deb yozing.
+2. Har bir agentga `agents/roles.json` dagi sohasi va ko‘riladigan papkalarni bering, `prompts/worker.md` ni qo‘shing.
+3. Agentlarni partiyalab ishga tushiring. 6 ta agent ishlamagan bo‘lsa, shunday deb yozing.
 4. Barcha natijalarni `prompts/coordinator-51.md` bilan 51-agentga bering.
 5. 51-agent tasdiqlangan topilmalarni taklif qiladi va tuzatish uchun alohida ruxsat so‘raydi.
 
+## 6 ta birlashtirilgan agent
+
+Asl 50 ta tor rol 6 ta keng agentga birlashtirildi: har bir soha uchun bitta agent. Har bir agent nomida qaysi eski rollarni qamrab olishi yozilgan. Bu son emas, sifatga urg‘u beradi: kamroq agent, lekin har biri sohasini to‘liq ko‘radi.
+
+- 1 — Arxitektura va ma’lumotlar oqimi
+- 2 — Xavfsiz kod va maxfiylik ko‘rigi
+- 3 — Barqarorlik va kuzatuvchanlik
+- 4 — Build, test va foydalanuvchi interfeysi
+- 5 — Ishlash samaradorligi va fon vazifalari
+- 6 — Infratuzilma, moslik va yakuniy amaliyot
+
+Orchestrator standart bo‘yicha shu 6 ta agentni oladi, ya’ni bitta partiya yetarli. Asl 50 ta rol kerak bo‘lsa: `--roles agents/roles-50.json`. `SKILL.md` dagi 50 ta vazifaning batafsil tavsifi agentlarga qo‘shimcha yo‘riqnoma sifatida ishlatiladi.
+
 ## Orchestrator
 
-`scripts/orchestrator.py` 50 agentni partiyalarga bo‘ladi, har partiya uchun prompt tayyorlaydi, sizning runneringizni chaqiradi va natijalarni tekshirib birlashtiradi. Faqat Python 3.10+ kerak, qo‘shimcha paket kerak emas.
+`scripts/orchestrator.py` agentlarni partiyalarga bo‘ladi, har partiya uchun prompt tayyorlaydi, sizning runneringizni chaqiradi va natijalarni tekshirib birlashtiradi. Faqat Python 3.10+ kerak, qo‘shimcha paket kerak emas.
 
 ```bash
 # 1. Faqat promptlarni tayyorlash (runner chaqirilmaydi)
@@ -58,6 +72,7 @@ Asosiy parametrlar:
 | `--batch-size N` | bir partiyadagi agent soni (default 10) |
 | `--ids 1,2,5-10` | faqat tanlangan agentlar |
 | `--area "..."` | soha nomi bo‘yicha filtr (bir necha marta beriladi) |
+| `--roles FAYL` | boshqa rollar fayli, masalan `agents/roles-50.json` |
 | `--timeout S` | bitta partiya uchun vaqt chegarasi, sekund (default 600) |
 | `--out PAPKA` | natija papkasi (default `results`) |
 | `--run-dir PAPKA` | aniq run papkasi |
@@ -98,13 +113,13 @@ Misol:
 ```json
 {
   "schema_version": "1.0",
-  "agent_id": 12,
+  "agent_id": 2,
   "area": "Xavfsiz kod va maxfiylik ko‘rigi",
   "scope": "src/",
   "summary": "2-4 gap xulosa",
   "findings": [
     {
-      "id": "A12-1",
+      "id": "A2-1",
       "title": "Token tekshirilmaydi",
       "severity": "High",
       "confidence": "high",
