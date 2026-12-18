@@ -86,7 +86,7 @@ def chunk(items: list[dict], size: int) -> list[list[dict]]:
     return [items[i : i + size] for i in range(0, len(items), size)]
 
 
-def build_prompt(batch: list[dict], args, batch_id: str) -> str:
+def build_prompt(batch: list[dict], args, batch_id: str, batch_dir: Path) -> str:
     worker = (REPO_ROOT / "prompts" / "worker.md").read_text(encoding="utf-8")
     role_lines = "\n".join(
         f"- agent {r['id']}: {r['name']} (soha: {r['area']})" for r in batch
@@ -145,7 +145,7 @@ Yuqori darajadagi tuzilish:
 }}
 ```
 
-Natijani `{args.out_file_placeholder}` fayliga yozing.
+Natijani `{batch_dir / 'out.json'}` fayliga yozing.
 """
 
 
@@ -253,14 +253,12 @@ def prepare_run(args) -> tuple[Path, list[dict], list[dict]]:
     batches_dir = run_dir / "batches"
     batches_dir.mkdir(parents=True, exist_ok=True)
 
-    # Dry-run
-    args.out_file_placeholder = "out.json"
     batches: list[dict] = []
     for index, batch in enumerate(chunk(roles, args.batch_size), start=1):
         batch_id = f"batch-{index:02d}"
         batch_dir = batches_dir / batch_id
         batch_dir.mkdir(parents=True, exist_ok=True)
-        prompt = build_prompt(batch, args, batch_id)
+        prompt = build_prompt(batch, args, batch_id, batch_dir)
         (batch_dir / "prompt.md").write_text(prompt, encoding="utf-8")
         write_json(batch_dir / "roles.json", batch)
         batches.append(
