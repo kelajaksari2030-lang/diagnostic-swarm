@@ -1,0 +1,169 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/kelajaksari2030-lang/diagnostic-swarm/main/schema/result.schema.json",
+  "title": "Diagnostic Swarm result",
+  "description": "Bitta agent natijasi yoki 51-agent birlashtirgan yakuniy ro'yxat. Har bir topilma dalilga asoslangan bo'lishi shart.",
+  "type": "object",
+  "required": ["schema_version", "findings"],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "agent_id": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 50,
+      "description": "Topilmani yozgan agent raqami. Birlashtirilgan natijada tushib qolishi mumkin."
+    },
+    "agent_name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "area": {
+      "type": "string",
+      "minLength": 1,
+      "description": "agents/roles.json dagi soha nomi."
+    },
+    "scope": {
+      "type": "string",
+      "description": "Tekshirilgan chegaralar: papkalar, fayllar, commit."
+    },
+    "generated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "summary": {
+      "type": "string",
+      "description": "2-4 gap: asosiy xulosa."
+    },
+    "findings": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/finding" }
+    },
+    "not_checked": {
+      "type": "array",
+      "description": "Tekshirilmagan joylar va sababi.",
+      "items": {
+        "type": "object",
+        "required": ["item", "reason"],
+        "properties": {
+          "item": { "type": "string", "minLength": 1 },
+          "reason": { "type": "string", "minLength": 1 }
+        },
+        "additionalProperties": false
+      }
+    },
+    "batches": {
+      "type": "array",
+      "description": "Faqat orchestrator yozadigan partiya holati.",
+      "items": {
+        "type": "object",
+        "required": ["batch_id", "agent_ids", "status"],
+        "properties": {
+          "batch_id": { "type": "string" },
+          "agent_ids": { "type": "array", "items": { "type": "integer" } },
+          "status": { "enum": ["ok", "failed", "missing", "invalid", "skipped"] },
+          "exit_code": { "type": ["integer", "null"] },
+          "error": { "type": "string" },
+          "duration_sec": { "type": "number" }
+        },
+        "additionalProperties": true
+      }
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "finding": {
+      "type": "object",
+      "required": [
+        "id",
+        "title",
+        "severity",
+        "confidence",
+        "evidence",
+        "trigger",
+        "expected_behavior",
+        "actual_behavior",
+        "impact",
+        "verification",
+        "recommendation"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9._-]+$",
+          "description": "Agent o'zi beradi (masalan A12-1) yoki orchestrator birlashtirganda qayta raqamlaydi (F-001)."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 5,
+          "description": "Qisqa nom."
+        },
+        "severity": {
+          "enum": ["Critical", "High", "Medium", "Low"]
+        },
+        "confidence": {
+          "enum": ["high", "medium", "low"],
+          "description": "Dalil qanchalik kuchli ekani."
+        },
+        "evidence": {
+          "type": "array",
+          "minItems": 1,
+          "description": "Tekshiriladigan dalil: kamida bitta fayl.",
+          "items": {
+            "type": "object",
+            "required": ["file"],
+            "properties": {
+              "file": { "type": "string", "minLength": 1 },
+              "line": { "type": ["integer", "string"], "description": "Satr raqami yoki o'rni (masalan funksiya nomi)." },
+              "excerpt": { "type": "string", "description": "Kod parchasi. Maxfiy qiymatlar yozilmaydi." },
+              "note": { "type": "string" }
+            },
+            "additionalProperties": false
+          }
+        },
+        "trigger": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Xato qachon yuz beradi."
+        },
+        "expected_behavior": {
+          "type": "string",
+          "minLength": 1
+        },
+        "actual_behavior": {
+          "type": "string",
+          "minLength": 1
+        },
+        "impact": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Ta'sir: nima buziladi yoki yo'qoladi."
+        },
+        "verification": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Xavfsiz tekshirish yoki test. Exploit yozilmaydi."
+        },
+        "recommendation": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Minimal tuzatish taklifi."
+        },
+        "status": {
+          "enum": ["new", "confirmed", "rejected", "duplicate"],
+          "description": "51-agent qo'yadi. Default: new."
+        },
+        "agent_id": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50
+        },
+        "duplicate_of": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}
